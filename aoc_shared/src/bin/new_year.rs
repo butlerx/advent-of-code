@@ -22,7 +22,8 @@
 //! cargo run --package aoc_shared --bin new_year [YEAR]
 //! ```
 //!
-//! If `YEAR` is omitted, the current calendar year is used.
+//! If `YEAR` is omitted, the current calendar year is used. The year is also
+//! added to the workspace `members` list in the root `Cargo.toml`.
 
 use std::{
     env,
@@ -58,8 +59,63 @@ fn main() -> std::io::Result<()> {
     write_main(&year_dir, &crate_name)?;
     write_cargo_toml(&year_dir, &year, &crate_name)?;
     write_readme(&year_dir, &year, &crate_name)?;
+    add_to_workspace(&base_dir, &year)?;
 
     println!("Created Advent of Code directory for {year}");
+    Ok(())
+}
+
+/// Adds the year to the explicit `members` list in the root `Cargo.toml`.
+///
+/// Members are listed explicitly (dependabot can't expand globs), so the new
+/// entry is inserted after the last existing numeric year to keep the list sorted.
+fn add_to_workspace(base_dir: &std::path::Path, year: &str) -> std::io::Result<()> {
+    let manifest_path = base_dir.join("Cargo.toml");
+    let manifest = fs::read_to_string(&manifest_path)?;
+    let entry = format!("\"{year}\"");
+
+    if manifest
+        .lines()
+        .any(|line| line.trim().trim_end_matches(',') == entry)
+    {
+        return Ok(());
+    }
+
+    let mut lines: Vec<&str> = manifest.lines().collect();
+    let year_member = |line: &str| {
+        let name = line
+            .trim()
+            .trim_end_matches(',')
+            .trim_matches('"')
+            .to_owned();
+        (name.len() == 4 && name.chars().all(|c| c.is_ascii_digit())).then_some(name)
+    };
+    let year_idxs: Vec<usize> = (0..lines.len())
+        .filter(|&i| year_member(lines[i]).is_some())
+        .collect();
+    let Some(&last_year_idx) = year_idxs.last() else {
+        eprintln!("Could not find workspace members in Cargo.toml; add \"{year}\" manually");
+        return Ok(());
+    };
+
+    // Insert before the first later year, otherwise after the last year.
+    let insert_idx = year_idxs
+        .iter()
+        .copied()
+        .find(|&i| year_member(lines[i]).is_some_and(|name| name.as_str() > year))
+        .unwrap_or(last_year_idx + 1);
+
+    let indent: String = lines[last_year_idx]
+        .chars()
+        .take_while(|c| c.is_whitespace())
+        .collect();
+    let new_line = format!("{indent}{entry},");
+    lines.insert(insert_idx, &new_line);
+
+    let mut updated = lines.join("\n");
+    updated.push('\n');
+    fs::write(manifest_path, updated)?;
+    println!("Added {year} to workspace members");
     Ok(())
 }
 
@@ -74,10 +130,12 @@ fn write_day_modules(year_dir: &std::path::Path, year: &str) -> std::io::Result<
 //!
 //! <https://adventofcode.com/{year}/day/{day}>
 
+#[must_use]
 pub fn part_1(_input: &str) -> usize {{
     0
 }}
 
+#[must_use]
 pub fn part_2(_input: &str) -> usize {{
     0
 }}
@@ -97,7 +155,8 @@ mod tests {{
     fn test_part_2() {{
         assert_eq!(part_2(TEST_INPUT), 0);
     }}
-}}"#
+}}
+"#
         );
 
         let mut module_file = File::create(module_path)?;
@@ -125,7 +184,7 @@ fn write_main(year_dir: &std::path::Path, crate_name: &str) -> std::io::Result<(
     let main_content = format!(
         r#"#![warn(clippy::pedantic, clippy::perf)]
 
-use aoc_shared::{{read_input, time_execution, Args}};
+use aoc_shared::{{Args, read_input, time_execution}};
 
 type Solver = fn(&str) -> usize;
 
@@ -147,7 +206,8 @@ fn main() {{
         let (res, duration) = time_execution(|| part_2(&input));
         println!("📌 Part 2: {{res}}, complete in {{duration}} ms");
     }}
-}}"#,
+}}
+"#,
         match_arms = (1..=12)
             .map(|day| format!(
                 "        {day} => ({crate_name}::day_{day:02}::part_1, {crate_name}::day_{day:02}::part_2),"
@@ -176,7 +236,11 @@ readme               = "README.md"
 repository.workspace = true
 
 [dependencies]
-aoc_shared.workspace = true"#
+aoc_shared.workspace = true
+
+[lints]
+workspace = true
+"#
     );
     let mut cargo_file = File::create(cargo_path)?;
     cargo_file.write_all(cargo_content.as_bytes())
@@ -199,19 +263,25 @@ Solutions for [Advent of Code {year}](https://adventofcode.com/{year}) in Rust.
 ## Running
 
 ```sh
-cargo run --package {crate_name} -- --day 1
+cargo run --package {crate_name} -- 1
 ```
 
 Run a single part:
 
 ```sh
-cargo run --package {crate_name} -- --day 1 --part 1
+cargo run --package {crate_name} -- 1 --part 1
 ```
 
 ## Testing
 
 ```sh
 cargo test --package {crate_name}
+```
+
+Run the tests for a single day:
+
+```sh
+cargo test --package {crate_name} day_01::
 ```
 "
     );

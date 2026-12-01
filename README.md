@@ -4,46 +4,52 @@ Solutions for [adventofcode.com](https://adventofcode.com)
 
  <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 307/524 ⭐
+  Advent of Code - 309/552 ⭐
 </h1>
+<h1 align="center">
+  2026 - 2 ⭐ - Rust
+</h1>
+<a href="2026/src/day_01.rs">
+  <img src=".aoc_tiles/tiles/2026/01.png" width="203px">
+</a>
 <h1 align="center">
   2025 - 24 ⭐ - Rust
 </h1>
 <a href="2025/src/bin/01.rs">
-  <img src=".aoc_tiles/tiles/2025/01.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/01.png" width="203px">
 </a>
 <a href="2025/src/bin/02.rs">
-  <img src=".aoc_tiles/tiles/2025/02.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/02.png" width="203px">
 </a>
 <a href="2025/src/bin/03.rs">
-  <img src=".aoc_tiles/tiles/2025/03.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/03.png" width="203px">
 </a>
 <a href="2025/src/bin/04.rs">
-  <img src=".aoc_tiles/tiles/2025/04.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/04.png" width="203px">
 </a>
 <a href="2025/src/bin/05.rs">
-  <img src=".aoc_tiles/tiles/2025/05.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/05.png" width="203px">
 </a>
 <a href="2025/src/bin/06.rs">
-  <img src=".aoc_tiles/tiles/2025/06.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/06.png" width="203px">
 </a>
 <a href="2025/src/bin/07.rs">
-  <img src=".aoc_tiles/tiles/2025/07.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/07.png" width="203px">
 </a>
 <a href="2025/src/bin/08.rs">
-  <img src=".aoc_tiles/tiles/2025/08.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/08.png" width="203px">
 </a>
 <a href="2025/src/bin/09.rs">
-  <img src=".aoc_tiles/tiles/2025/09.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/09.png" width="203px">
 </a>
 <a href="2025/src/bin/10.rs">
-  <img src=".aoc_tiles/tiles/2025/10.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/10.png" width="203px">
 </a>
 <a href="2025/src/bin/11.rs">
-  <img src=".aoc_tiles/tiles/2025/11.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/11.png" width="203px">
 </a>
 <a href="2025/src/bin/12.rs">
-  <img src=".aoc_tiles/tiles/2025/12.png" width="161px">
+  <img src=".aoc_tiles/tiles/2025/12.png" width="203px">
 </a>
 <h1 align="center">
   2024 - 50 ⭐ - Rust
