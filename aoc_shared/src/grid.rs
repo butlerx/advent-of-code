@@ -192,6 +192,28 @@ impl<T: Clone + Copy + PartialEq> Grid<T> {
         self.cells[idx] = value;
     }
 
+    /// Sets every given point to the same value.
+    ///
+    /// # Panics
+    ///
+    /// Panics if any point is out of bounds or negative.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use aoc_shared::{Grid, Point};
+    /// let mut grid = Grid::new(Point::new(1, 1), false);
+    /// grid.fill([Point::new(0, 0), Point::new(1, 1)], true);
+    /// assert_eq!(grid.get(Point::new(0, 0)), Some(true));
+    /// assert_eq!(grid.get(Point::new(1, 0)), Some(false));
+    /// assert_eq!(grid.get(Point::new(1, 1)), Some(true));
+    /// ```
+    pub fn fill(&mut self, points: impl IntoIterator<Item = Point>, value: T) {
+        for pos in points {
+            self.set(pos, value);
+        }
+    }
+
     /// Returns `true` if the given point is within the grid bounds.
     ///
     /// # Panics
@@ -308,6 +330,17 @@ mod test {
 
         grid.set(Point { x: 1, y: 1 }, 6);
         assert_eq!(grid.get(Point { x: 1, y: 1 }), Some(6));
+    }
+
+    #[test]
+    fn test_grid_fill() {
+        let mut grid = Grid {
+            cells: vec![0, 0, 0, 0],
+            height: 2,
+            width: 2,
+        };
+        grid.fill([Point { x: 1, y: 0 }, Point { x: 0, y: 1 }], 7);
+        assert_eq!(grid.cells, vec![0, 7, 7, 0]);
     }
 
     #[test]

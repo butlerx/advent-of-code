@@ -1,6 +1,6 @@
 #![warn(clippy::pedantic, clippy::perf)]
 
-use aoc_shared::{Point, time_execution, time_execution_us};
+use aoc_shared::{Grid, Point, time_execution, time_execution_us};
 use std::collections::HashSet;
 
 static INPUT_TXT: &str = include_str!("../../input/12.txt");
@@ -57,7 +57,6 @@ struct OrientationInfo {
     coords: Shape,
     width: usize,
     height: usize,
-    size: usize,
 }
 
 #[derive(Debug, Default)]
@@ -157,14 +156,6 @@ impl Region {
             shape_counts,
         })
     }
-
-    fn to_present_list(&self) -> Vec<usize> {
-        self.shape_counts
-            .iter()
-            .enumerate()
-            .flat_map(|(shape_id, &count)| std::iter::repeat_n(shape_id, count))
-            .collect()
-    }
 }
 
 #[inline]
@@ -173,41 +164,65 @@ fn can_fit_region(line: &str, shapes: &[Shape]) -> bool {
         return false;
     };
 
-    let mut presents = region.to_present_list();
-
-    if presents.is_empty() {
-        return true;
-    }
-
-    if presents
+    if region
+        .shape_counts
         .iter()
-        .any(|&id| id >= shapes.len() || shapes[id].is_empty())
+        .enumerate()
+        .any(|(id, &count)| count > 0 && shapes.get(id).is_none_or(Vec::is_empty))
     {
         return false;
     }
 
-    let shape_orientations: Vec<_> = shapes
+    let orientations: Vec<_> = shapes
         .iter()
         .map(|shape| get_all_orientations(shape))
         .collect();
 
-    presents.sort_by_key(|&id| std::cmp::Reverse(shape_orientations[id][0].size));
-
-    let total_cells: usize = presents
+    let area = region.width * region.height;
+    let needed: usize = region
+        .shape_counts
         .iter()
-        .map(|&id| shape_orientations[id][0].size)
+        .enumerate()
+        .map(|(id, &count)| count * shapes[id].len())
         .sum();
-    let mut occupied = HashSet::with_capacity(total_cells);
+    if needed > area {
+        return false;
+    }
 
+    // If every shape fits in a 3x3 box and there are enough disjoint 3x3 boxes, it trivially fits.
+    let fits_3x3 = orientations
+        .iter()
+        .flatten()
+        .all(|o| o.width <= 3 && o.height <= 3);
+    let pieces: usize = region.shape_counts.iter().sum();
+    if fits_3x3 && (region.width / 3) * (region.height / 3) >= pieces {
+        return true;
+    }
+
+    let mut counts = region.shape_counts.clone();
+    let mut grid = Grid::new(Point::from((region.width - 1, region.height - 1)), false);
     solve_placement(
-        &mut occupied,
-        region.width,
-        region.height,
-        &shape_orientations,
-        &presents,
-        total_cells,
+        &mut grid,
+        &orientations,
+        &mut counts,
+        pieces,
+        area - needed,
         0,
     )
+}
+
+/// Cells covered by `orientation` placed so its anchor (first cell in row-major order) lands on
+/// `cell`, or `None` if any of them is out of bounds or already filled.
+fn cells_for(grid: &Grid<bool>, orientation: &OrientationInfo, cell: Point) -> Option<Vec<Point>> {
+    let origin = cell - orientation.coords[0];
+    orientation
+        .coords
+        .iter()
+        .map(|&offset| {
+            let p = origin + offset;
+            (grid.get(p) == Some(false)).then_some(p)
+        })
+        .collect()
 }
 
 #[inline]
@@ -237,7 +252,6 @@ fn get_all_orientations(coords: &[Point]) -> Vec<OrientationInfo> {
                 .iter()
                 .fold((0i64, 0i64), |(mx, my), p| (mx.max(p.x), my.max(p.y)));
             OrientationInfo {
-                size: coords.len(),
                 width: usize::try_from(max_x + 1).expect("number too large"),
                 height: usize::try_from(max_y + 1).expect("number too large"),
                 coords,
@@ -271,81 +285,53 @@ fn normalize(coords: &[Point]) -> Vec<Point> {
     normalized
 }
 
+/// Fill the first empty cell either with a present anchored there or, while slack remains,
+/// by leaving it blank. Each arrangement is visited once, so identical presents aren't permuted.
 fn solve_placement(
-    occupied: &mut HashSet<Point>,
-    grid_width: usize,
-    grid_height: usize,
+    grid: &mut Grid<bool>,
     orientations: &[Vec<OrientationInfo>],
-    presents: &[usize],
-    remaining_size: usize,
-    idx: usize,
+    counts: &mut [usize],
+    pieces_left: usize,
+    slack: usize,
+    from: usize,
 ) -> bool {
-    if idx == presents.len() {
+    if pieces_left == 0 {
         return true;
     }
-
-    let occupied_count = occupied.len();
-    let total_space = grid_width * grid_height;
-    let remaining_space = total_space - occupied_count;
-
-    if remaining_space < remaining_size {
+    let Some((idx, cell)) = grid
+        .iter()
+        .enumerate()
+        .skip(from)
+        .find_map(|(idx, (p, &filled))| (!filled).then_some((idx, p)))
+    else {
         return false;
-    }
+    };
 
-    let shape_id = presents[idx];
-    let current_shape_size = orientations[shape_id][0].size;
-    let next_remaining = remaining_size - current_shape_size;
-
-    for orientation in &orientations[shape_id] {
-        let max_x = grid_width.saturating_sub(orientation.width);
-        let max_y = grid_height.saturating_sub(orientation.height);
-        let mut positions: Vec<_> = (0..=max_y)
-            .flat_map(|y| (0..=max_x).map(move |x| (x, y)))
-            .collect();
-
-        positions.sort_by_cached_key(|(x, y)| {
-            let pos: Point = (*x, *y).into();
-            std::cmp::Reverse(
-                [(-1, 0), (1, 0), (0, -1), (0, 1)]
-                    .iter()
-                    .filter(|&&(dx, dy)| {
-                        let check_pos = Point::new(pos.x + dx, pos.y + dy);
-                        occupied.contains(&check_pos)
-                    })
-                    .count(),
-            )
-        });
-
-        'position_loop: for (x, y) in positions {
-            let pos: Point = (x, y).into();
-
-            for offset in &orientation.coords {
-                let p = pos + *offset;
-                if occupied.contains(&p) {
-                    continue 'position_loop;
-                }
-            }
-
-            for offset in &orientation.coords {
-                occupied.insert(pos + *offset);
-            }
-
-            if solve_placement(
-                occupied,
-                grid_width,
-                grid_height,
-                orientations,
-                presents,
-                next_remaining,
-                idx + 1,
-            ) {
+    for shape_id in 0..counts.len() {
+        if counts[shape_id] == 0 {
+            continue;
+        }
+        for orientation in &orientations[shape_id] {
+            let Some(cells) = cells_for(grid, orientation, cell) else {
+                continue;
+            };
+            grid.fill(cells.iter().copied(), true);
+            counts[shape_id] -= 1;
+            let found =
+                solve_placement(grid, orientations, counts, pieces_left - 1, slack, idx + 1);
+            counts[shape_id] += 1;
+            grid.fill(cells, false);
+            if found {
                 return true;
             }
-
-            for offset in &orientation.coords {
-                occupied.remove(&(pos + *offset));
-            }
         }
+    }
+
+    if slack > 0 {
+        grid.set(cell, true);
+        let found = solve_placement(grid, orientations, counts, pieces_left, slack - 1, idx + 1);
+        grid.set(cell, false);
+        return found;
     }
     false
 }
