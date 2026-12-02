@@ -1,5 +1,8 @@
 #![warn(clippy::pedantic, clippy::perf)]
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::{
+    collections::{HashMap, VecDeque},
+    iter::successors,
+};
 
 static INPUT_TXT: &str = include_str!("../../input/25.txt");
 
@@ -7,78 +10,82 @@ fn main() {
     println!("Part 1: {}", part_1(INPUT_TXT));
 }
 
-type Graph<'a> = HashMap<&'a str, HashSet<&'a str>>;
-type Edge<'a> = (&'a str, &'a str);
+type Flow = HashMap<(usize, usize), i32>;
 
-fn parse_input(input: &str) -> Graph<'_> {
-    let mut graph = HashMap::<_, HashSet<_>>::new();
-    for l in input.trim().lines() {
-        let (a, rest) = l.split_once(": ").expect("valid puzzle input");
-        for b in rest.split_whitespace() {
-            graph.entry(a).or_default().insert(b);
-            graph.entry(b).or_default().insert(a);
-        }
-    }
-    graph
-}
+fn parse_input(input: &str) -> Vec<Vec<usize>> {
+    let pairs: Vec<(&str, &str)> = input
+        .trim()
+        .lines()
+        .flat_map(|l| {
+            let (a, rest) = l.split_once(": ").expect("valid puzzle input");
+            rest.split_whitespace().map(move |b| (a, b))
+        })
+        .collect();
 
-fn calculate_frequencies<'a>(edges: &'a Graph<'a>) -> Vec<(Edge<'a>, usize)> {
-    let mut freq = HashMap::new();
-
-    for &start in edges.keys() {
-        let mut todo = VecDeque::from([start]);
-        let mut seen = HashSet::from([start]);
-
-        while let Some(pos) = todo.pop_front() {
-            for &next in &edges[pos] {
-                if seen.insert(next) {
-                    let key = if pos < next { (pos, next) } else { (next, pos) };
-
-                    let entry = freq.entry(key).or_insert(0);
-                    *entry += 1;
-
-                    todo.push_back(next);
-                }
-            }
-        }
-    }
-
-    let mut order = freq
+    let ids = pairs
         .iter()
-        .map(|(edge, size)| (*edge, *size))
-        .collect::<Vec<_>>();
-    order.sort_unstable_by_key(|e| e.1);
-    order.reverse();
-    order
+        .flat_map(|&(a, b)| [a, b])
+        .fold(HashMap::new(), |mut ids, name| {
+            let next = ids.len();
+            ids.entry(name).or_insert(next);
+            ids
+        });
+
+    pairs.iter().map(|(a, b)| (ids[a], ids[b])).fold(
+        vec![Vec::new(); ids.len()],
+        |mut adj, (a, b)| {
+            adj[a].push(b);
+            adj[b].push(a);
+            adj
+        },
+    )
 }
 
-fn calculate_group_size(edges: &Graph, cut: &[Edge], start: &str) -> usize {
-    let mut size = 1;
-    let mut todo = VecDeque::from([start]);
-    let mut seen = HashSet::from([start]);
-
-    while let Some(pos) = todo.pop_front() {
-        for &next in &edges[pos] {
-            let key = if pos < next { (pos, next) } else { (next, pos) };
-            if !cut.contains(&key) && seen.insert(next) {
-                size += 1;
-                todo.push_back(next);
+fn residual_bfs(adj: &[Vec<usize>], flow: &Flow, source: usize) -> Vec<Option<usize>> {
+    let mut parent = vec![None; adj.len()];
+    parent[source] = Some(source);
+    let mut todo = VecDeque::from([source]);
+    while let Some(u) = todo.pop_front() {
+        for &v in &adj[u] {
+            if parent[v].is_none() && flow.get(&(u, v)).copied().unwrap_or(0) < 1 {
+                parent[v] = Some(u);
+                todo.push_back(v);
             }
         }
     }
+    parent
+}
 
-    size * (edges.len() - size)
+fn augment(adj: &[Vec<usize>], flow: Flow, source: usize, sink: usize) -> Option<Flow> {
+    let parent = residual_bfs(adj, &flow, source);
+    parent[sink]?;
+    let path = successors(Some(sink), |&v| (v != source).then(|| parent[v]).flatten());
+    Some(
+        path.clone()
+            .skip(1)
+            .zip(path)
+            .fold(flow, |mut flow, (u, v)| {
+                *flow.entry((u, v)).or_insert(0) += 1;
+                *flow.entry((v, u)).or_insert(0) -= 1;
+                flow
+            }),
+    )
+}
+
+fn three_cut_side(adj: &[Vec<usize>], source: usize, sink: usize) -> Option<usize> {
+    let flow = (0..3).try_fold(Flow::new(), |flow, _| augment(adj, flow, source, sink))?;
+    let parent = residual_bfs(adj, &flow, source);
+    parent[sink]
+        .is_none()
+        .then(|| parent.iter().flatten().count())
 }
 
 fn part_1(input: &str) -> usize {
-    let graph = parse_input(input);
-    let cut: Vec<_> = calculate_frequencies(&graph)
-        .iter()
-        .take(3)
-        .map(|p| p.0)
-        .collect();
-    let start = *graph.keys().next().expect("valid puzzle input");
-    calculate_group_size(&graph, &cut, start)
+    let adj = parse_input(input);
+    (1..adj.len())
+        .find_map(|sink| three_cut_side(&adj, 0, sink))
+        .map(|size| size * (adj.len() - size))
+        .expect("graph has a 3-edge cut")
 }
 
 #[cfg(test)]
