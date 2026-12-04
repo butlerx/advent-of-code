@@ -4,10 +4,10 @@ Solutions for [adventofcode.com](https://adventofcode.com)
 
  <!-- AOC TILES BEGIN -->
 <h1 align="center">
-  Advent of Code - 313/556 ⭐
+  Advent of Code - 315/558 ⭐
 </h1>
 <h1 align="center">
-  2026 - 6 ⭐ - Rust
+  2026 - 8 ⭐ - Rust
 </h1>
 <a href="2026/src/day_01.rs">
   <img src=".aoc_tiles/tiles/2026/01.png" width="203px">
@@ -17,6 +17,9 @@ Solutions for [adventofcode.com](https://adventofcode.com)
 </a>
 <a href="2026/src/day_03.rs">
   <img src=".aoc_tiles/tiles/2026/03.png" width="203px">
+</a>
+<a href="2026/src/day_04.rs">
+  <img src=".aoc_tiles/tiles/2026/04.png" width="203px">
 </a>
 <h1 align="center">
   2025 - 24 ⭐ - Rust
