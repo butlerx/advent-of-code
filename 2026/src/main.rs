@@ -1,6 +1,6 @@
 #![warn(clippy::pedantic, clippy::perf)]
 
-use aoc_shared::{Args, read_input, time_execution};
+use aoc_shared::{Args, read_input, time_execution_us};
 
 type Solver = fn(&str) -> usize;
 
@@ -26,11 +26,11 @@ fn main() {
 
     println!("🌟 --- Day {} Results --- 🌟", args.day);
     if args.part != Some(2) {
-        let (res, duration) = time_execution(|| part_1(&input));
-        println!("📌 Part 1: {res}, complete in {duration} ms");
+        let (res, duration) = time_execution_us(|| part_1(&input));
+        println!("📌 Part 1: {res}, complete in {duration} us");
     }
     if args.part != Some(1) {
-        let (res, duration) = time_execution(|| part_2(&input));
-        println!("📌 Part 2: {res}, complete in {duration} ms");
+        let (res, duration) = time_execution_us(|| part_2(&input));
+        println!("📌 Part 2: {res}, complete in {duration} us");
     }
 }
