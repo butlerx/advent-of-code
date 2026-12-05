@@ -14,29 +14,36 @@ enum Token {
     Octal,
 }
 
-impl From<&str> for Token {
-    fn from(s: &str) -> Self {
+impl TryFrom<&str> for Token {
+    type Error = String;
+    fn try_from(s: &str) -> Result<Self, Self::Error> {
         match s {
             token if token.starts_with('[') && token.ends_with(']') => {
                 let inner = &token[1..token.len() - 1];
                 if let Some(n) = inner.strip_prefix('*') {
-                    Token::Multiply(n.parse().expect("Invalid multiply token"))
+                    Ok(Token::Multiply(
+                        n.parse().map_err(|_| "Invalid multiply token")?,
+                    ))
                 } else if let Some(n) = inner.strip_prefix('/') {
-                    Token::Divide(n.parse().expect("Invalid divide token"))
+                    Ok(Token::Divide(
+                        n.parse().map_err(|_| "Invalid divide token")?,
+                    ))
                 } else if let Some((from, to)) = inner.split_once("->") {
-                    Token::Replace(
-                        from.parse().expect("Invalid replace token"),
-                        to.parse().expect("Invalid replace token"),
-                    )
+                    Ok(Token::Replace(
+                        from.parse().map_err(|_| "Invalid replace token")?,
+                        to.parse().map_err(|_| "Invalid replace token")?,
+                    ))
                 } else if inner == "oct" {
-                    Token::Octal
+                    Ok(Token::Octal)
                 } else if inner == "bksp" {
-                    Token::Divide(10)
+                    Ok(Token::Divide(10))
                 } else {
-                    Token::Append(inner.parse().expect("Invalid append token"))
+                    Ok(Token::Append(
+                        inner.parse().map_err(|_| "Invalid append token")?,
+                    ))
                 }
             }
-            _ => panic!("Invalid token format"),
+            _ => Err("Invalid token format".to_string()),
         }
     }
 }
@@ -66,7 +73,8 @@ fn map_digits(acc: usize, base: usize, f: impl Fn(usize) -> usize) -> usize {
 fn parse_input(input: &str) -> Vec<Token> {
     input
         .split_whitespace()
-        .map(Token::from)
+        .map(Token::try_from)
+        .filter_map(Result::ok)
         .collect::<Vec<_>>()
 }
 
