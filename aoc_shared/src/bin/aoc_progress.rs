@@ -171,37 +171,102 @@ fn render(root: &Path, year: u32, days: &[Day]) -> String {
         .flat_map(|d| d.parts.iter().flatten())
         .any(|p| p.rank.is_some());
 
-    let mut out = format!("## Progress\n\n**{stars} ⭐**\n\n");
-    if with_rank {
-        out.push_str("| Day | Part 1 | Rank | Part 2 | Rank | Solution |\n");
-        out.push_str("| --: | :----- | ---: | :----- | ---: | :------- |\n");
+    let headers: &[(&str, bool)] = if with_rank {
+        &[
+            ("Day", true),
+            ("Part 1", false),
+            ("Rank", true),
+            ("Part 2", false),
+            ("Rank", true),
+            ("Solution", false),
+        ]
     } else {
-        out.push_str("| Day | Part 1 | Part 2 | Solution |\n");
-        out.push_str("| --: | :----- | :----- | :------- |\n");
-    }
+        &[
+            ("Day", true),
+            ("Part 1", false),
+            ("Part 2", false),
+            ("Solution", false),
+        ]
+    };
 
-    for d in days {
-        let mut cells = vec![format!(
-            "[{}](https://adventofcode.com/{year}/day/{})",
-            d.day, d.day
-        )];
-        for part in &d.parts {
-            let (time, rank) = match part {
-                Some(p) => (format!("⭐ {}", p.time), p.rank.clone().unwrap_or_default()),
-                None => (String::new(), String::new()),
-            };
-            cells.push(time);
-            if with_rank {
-                cells.push(rank);
+    let rows: Vec<Vec<String>> = days
+        .iter()
+        .map(|d| {
+            let mut cells = vec![format!(
+                "[{}](https://adventofcode.com/{year}/day/{})",
+                d.day, d.day
+            )];
+            for part in &d.parts {
+                let (time, rank) = match part {
+                    Some(p) => (format!("⭐ {}", p.time), p.rank.clone().unwrap_or_default()),
+                    None => (String::new(), String::new()),
+                };
+                cells.push(time);
+                if with_rank {
+                    cells.push(rank);
+                }
             }
+            cells.push(
+                solution_path(root, year, d.day)
+                    .map_or_default(|p| format!("[{}]({})", p.display(), p.display())),
+            );
+            cells
+        })
+        .collect();
+
+    let widths: Vec<usize> = headers
+        .iter()
+        .enumerate()
+        .map(|(i, (name, _))| {
+            rows.iter()
+                .map(|row| display_width(&row[i]))
+                .chain([display_width(name), 3])
+                .max()
+                .unwrap_or(3)
+        })
+        .collect();
+
+    let pad = |text: &str, width: usize, right: bool| {
+        let fill = " ".repeat(width - display_width(text));
+        if right {
+            format!("{fill}{text}")
+        } else {
+            format!("{text}{fill}")
         }
-        cells.push(
-            solution_path(root, year, d.day)
-                .map_or_default(|p| format!("[{}]({})", p.display(), p.display())),
-        );
+    };
+
+    let mut out = format!("## Progress\n\n**{stars} ⭐**\n\n");
+    let header: Vec<String> = headers
+        .iter()
+        .zip(&widths)
+        .map(|(&(name, right), &w)| pad(name, w, right))
+        .collect();
+    let _ = writeln!(out, "| {} |", header.join(" | "));
+    let separator: Vec<String> = headers
+        .iter()
+        .zip(&widths)
+        .map(|(&(_, right), &w)| {
+            if right {
+                format!("{}:", "-".repeat(w - 1))
+            } else {
+                format!(":{}", "-".repeat(w - 1))
+            }
+        })
+        .collect();
+    let _ = writeln!(out, "| {} |", separator.join(" | "));
+    for row in &rows {
+        let cells: Vec<String> = row
+            .iter()
+            .zip(headers.iter().zip(&widths))
+            .map(|(cell, (&(_, right), &w))| pad(cell, w, right))
+            .collect();
         let _ = writeln!(out, "| {} |", cells.join(" | "));
     }
     out
+}
+
+fn display_width(text: &str) -> usize {
+    text.chars().map(|c| if c == '⭐' { 2 } else { 1 }).sum()
 }
 
 fn update_readme(path: &Path, table: &str) {

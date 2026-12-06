@@ -1,0 +1,75 @@
+fn is_increasing(pairs: &[(i32, i32)]) -> bool {
+    pairs.iter().all(|(a, b)| a < b)
+}
+
+fn is_decreasing(pairs: &[(i32, i32)]) -> bool {
+    pairs.iter().all(|(a, b)| a > b)
+}
+
+fn is_monotonic(pairs: &[(i32, i32)]) -> bool {
+    is_increasing(pairs) || is_decreasing(pairs)
+}
+
+fn is_safe(arr: &[i32]) -> bool {
+    let pairs: Vec<_> = arr.windows(2).map(|w| (w[0], w[1])).collect();
+
+    is_monotonic(&pairs)
+        && pairs.iter().all(|(a, b)| {
+            let c = (a - b).abs();
+            (1..=3).contains(&c)
+        })
+}
+
+fn parse_input(input: &str) -> Vec<Vec<i32>> {
+    input
+        .trim()
+        .lines()
+        .map(|l| {
+            l.split_whitespace()
+                .map(|n| n.parse::<i32>().expect("invalid number"))
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>()
+}
+
+pub fn part_1(input: &str) -> usize {
+    let nums = parse_input(input);
+    nums.iter().filter(|x| is_safe(x)).count()
+}
+
+pub fn part_2(input: &str) -> usize {
+    let nums = parse_input(input);
+    nums.into_iter()
+        .filter(|line| {
+            line.iter().enumerate().any(|(n, _)| {
+                let mut nums = line.clone();
+                nums.remove(n);
+                is_safe(&nums)
+            })
+        })
+        .count()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    static INPUT_TXT: &str = include_str!("../input/02.txt");
+    static INPUT: &str = "7 6 4 2 1
+1 2 7 8 9
+9 7 6 2 1
+1 3 2 4 5
+8 6 4 4 1
+1 3 6 7 9";
+
+    #[test]
+    fn test_part_1() {
+        assert_eq!(part_1(INPUT), 2);
+        assert_eq!(part_1(INPUT_TXT), 421);
+    }
+
+    #[test]
+    fn test_part_2() {
+        assert_eq!(part_2(INPUT), 4);
+        assert_eq!(part_2(INPUT_TXT), 476);
+    }
+}

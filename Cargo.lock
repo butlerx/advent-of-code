@@ -24,6 +24,7 @@ dependencies = [
 name = "aoc_2018"
 version = "0.1.0"
 dependencies = [
+ "aoc_shared",
  "itertools 0.10.5",
  "regex",
 ]
@@ -32,6 +33,7 @@ dependencies = [
 name = "aoc_2019"
 version = "0.1.0"
 dependencies = [
+ "aoc_shared",
  "itertools 0.9.0",
 ]
 
@@ -39,6 +41,7 @@ dependencies = [
 name = "aoc_2020"
 version = "0.1.0"
 dependencies = [
+ "aoc_shared",
  "itertools 0.9.0",
  "pathfinding",
  "regex",
@@ -48,6 +51,7 @@ dependencies = [
 name = "aoc_2021"
 version = "0.1.0"
 dependencies = [
+ "aoc_shared",
  "itertools 0.10.5",
 ]
 
@@ -55,6 +59,7 @@ dependencies = [
 name = "aoc_2022"
 version = "0.1.0"
 dependencies = [
+ "aoc_shared",
  "itertools 0.10.5",
  "serde_json",
 ]
@@ -62,6 +67,9 @@ dependencies = [
 [[package]]
 name = "aoc_2023"
 version = "0.1.0"
+dependencies = [
+ "aoc_shared",
+]
 
 [[package]]
 name = "aoc_2024"

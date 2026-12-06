@@ -8,7 +8,8 @@ readme               = "README.md"
 repository.workspace = true
 
 [dependencies]
-itertools = "0.9"
+aoc_shared.workspace = true
+itertools            = "0.9"
 
 [lints]
 workspace = true
