@@ -4,9 +4,9 @@ Solutions for [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 
 ## Structure
 
-- `src/main.rs` — CLI entrypoint, dispatches to the selected day solver.
+- `src/main.rs` — CLI entrypoint, lists the day modules and dispatches to the
+  selected day solver.
 - `src/day_XX.rs` — Solution for each day (parts 1 and 2).
-- `src/lib.rs` — Shared utilities for the year.
 - `input/XX.txt` — Puzzle input for each day.
 
 ## Running
@@ -32,3 +32,20 @@ Run the tests for a single day:
 ```sh
 cargo test --package aoc_2026 day_01::
 ```
+
+<!-- AOC PROGRESS BEGIN -->
+
+## Progress
+
+**12 ⭐**
+
+|                                      Day | Part 1      | Part 2      | Solution                       |
+| ---------------------------------------: | :---------- | :---------- | :----------------------------- |
+| [1](https://adventofcode.com/2026/day/1) | ⭐ 03:36:47 | ⭐ 03:40:01 | [src/day_01.rs](src/day_01.rs) |
+| [2](https://adventofcode.com/2026/day/2) | ⭐ 01:03:14 | ⭐ 01:34:22 | [src/day_02.rs](src/day_02.rs) |
+| [3](https://adventofcode.com/2026/day/3) | ⭐ 03:30:15 | ⭐ 03:42:20 | [src/day_03.rs](src/day_03.rs) |
+| [4](https://adventofcode.com/2026/day/4) | ⭐ 04:55:02 | ⭐ 05:07:38 | [src/day_04.rs](src/day_04.rs) |
+| [5](https://adventofcode.com/2026/day/5) | ⭐ 05:02:50 | ⭐ 05:19:22 | [src/day_05.rs](src/day_05.rs) |
+| [6](https://adventofcode.com/2026/day/6) | ⭐ 03:13:42 | ⭐ 03:36:40 | [src/day_06.rs](src/day_06.rs) |
+
+<!-- AOC PROGRESS END -->

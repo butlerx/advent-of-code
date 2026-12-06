@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 static INPUT_TXT: &str = include_str!("../../input/18.txt");
 
 fn main() {

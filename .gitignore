@@ -1,5 +1,4 @@
-.aoc_tiles/*
-!.aoc_tiles/tiles/
+.aoc_session
 
 # Advent of Code puzzle inputs (personal per user)
 **/input/*.txt

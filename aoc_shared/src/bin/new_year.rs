@@ -1,5 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
-
 //! Scaffolds a new Advent of Code year directory.
 //!
 //! Creates the standard directory layout with input files, library modules, and
@@ -11,7 +9,6 @@
 //! ├── input/
 //! │   ├── 01.txt ... 12.txt
 //! └── src/
-//!     ├── lib.rs
 //!     ├── main.rs
 //!     ├── day_01.rs ... day_12.rs
 //! ```
@@ -27,6 +24,7 @@
 
 use std::{
     env,
+    fmt::Write as _,
     fs::{self, File},
     io::Write,
     process,
@@ -55,14 +53,49 @@ fn main() -> std::io::Result<()> {
     File::create(year_dir.join("input/.gitkeep"))?;
 
     write_day_modules(&year_dir, &year)?;
-    write_lib(&year_dir)?;
-    write_main(&year_dir, &crate_name)?;
+    write_main(&year_dir)?;
     write_cargo_toml(&year_dir, &year, &crate_name)?;
     write_readme(&year_dir, &year, &crate_name)?;
     add_to_workspace(&base_dir, &year)?;
+    update_root_readme(&base_dir)?;
 
     println!("Created Advent of Code directory for {year}");
     Ok(())
+}
+
+const YEARS_BEGIN: &str = "<!-- YEARS BEGIN -->";
+const YEARS_END: &str = "<!-- YEARS END -->";
+
+fn update_root_readme(base_dir: &std::path::Path) -> std::io::Result<()> {
+    let readme_path = base_dir.join("README.md");
+    let readme = fs::read_to_string(&readme_path)?;
+    let (Some(start), Some(end)) = (readme.find(YEARS_BEGIN), readme.find(YEARS_END)) else {
+        eprintln!("Could not find {YEARS_BEGIN} in README.md; add the year manually");
+        return Ok(());
+    };
+
+    let mut years: Vec<String> = fs::read_dir(base_dir)?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().join("Cargo.toml").exists())
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| name.len() == 4 && name.chars().all(|c| c.is_ascii_digit()))
+        .collect();
+    years.sort_unstable_by(|a, b| b.cmp(a));
+
+    let mut table = String::from("| Year | Puzzles |\n| ---- | ------- |\n");
+    for year in &years {
+        let _ = writeln!(
+            table,
+            "| [{year}]({year}/) | [adventofcode.com/{year}](https://adventofcode.com/{year}) |"
+        );
+    }
+
+    let updated = format!(
+        "{}{YEARS_BEGIN}\n\n{table}\n{}",
+        &readme[..start],
+        &readme[end..]
+    );
+    fs::write(readme_path, updated)
 }
 
 /// Adds the year to the explicit `members` list in the root `Cargo.toml`.
@@ -167,60 +200,19 @@ mod tests {{
     Ok(())
 }
 
-fn write_lib(year_dir: &std::path::Path) -> std::io::Result<()> {
-    let lib_path = year_dir.join("src/lib.rs");
-    let lib_content = "#![warn(clippy::pedantic, clippy::perf)]\n\n".to_owned()
-        + &(1..=12)
-            .map(|day| format!("pub mod day_{day:02};"))
-            .collect::<Vec<_>>()
-            .join("\n")
-        + "\n";
-    let mut lib_file = File::create(lib_path)?;
-    lib_file.write_all(lib_content.as_bytes())
-}
-
-fn write_main(year_dir: &std::path::Path, crate_name: &str) -> std::io::Result<()> {
+fn write_main(year_dir: &std::path::Path) -> std::io::Result<()> {
     let main_path = year_dir.join("src/main.rs");
+    let days = (1..=12)
+        .map(|day| format!("day_{day:02}"))
+        .collect::<Vec<_>>()
+        .join(", ");
     let main_content = format!(
-        r#"#![warn(clippy::pedantic, clippy::perf)]
-
-use aoc_shared::{{Args, read_input, time_execution}};
-
-type Solver = fn(&str) -> String;
-
-macro_rules! day {{
-    ($day:ident) => {{
-        (
-            |input: &str| {crate_name}::$day::part_1(input).to_string(),
-            |input: &str| {crate_name}::$day::part_2(input).to_string(),
-        )
-    }};
-}}
+        r#"aoc_shared::days!({days});
 
 fn main() {{
-    let args = Args::parse("{crate_name}");
-    let input = read_input(env!("CARGO_MANIFEST_DIR"), args.day);
-
-    let (part_1, part_2): (Solver, Solver) = match args.day {{
-{match_arms}
-        _ => panic!("Unknown day: {{}}", args.day),
-    }};
-
-    println!("🌟 --- Day {{}} Results --- 🌟", args.day);
-    if args.part != Some(2) {{
-        let (res, duration) = time_execution(|| part_1(&input));
-        println!("📌 Part 1: {{res}}, complete in {{duration}} ms");
-    }}
-    if args.part != Some(1) {{
-        let (res, duration) = time_execution(|| part_2(&input));
-        println!("📌 Part 2: {{res}}, complete in {{duration}} ms");
-    }}
+    aoc_shared::run(env!("CARGO_PKG_NAME"), env!("CARGO_MANIFEST_DIR"), DAYS);
 }}
-"#,
-        match_arms = (1..=12)
-            .map(|day| format!("        {day} => day!(day_{day:02}),"))
-            .collect::<Vec<_>>()
-            .join("\n")
+"#
     );
     let mut main_file = File::create(main_path)?;
     main_file.write_all(main_content.as_bytes())
@@ -262,9 +254,8 @@ Solutions for [Advent of Code {year}](https://adventofcode.com/{year}) in Rust.
 
 ## Structure
 
-- `src/main.rs` — CLI entrypoint, dispatches to the selected day solver.
+- `src/main.rs` — CLI entrypoint, lists the day modules and dispatches to the selected day solver.
 - `src/day_XX.rs` — Solution for each day (parts 1 and 2).
-- `src/lib.rs` — Shared utilities for the year.
 - `input/XX.txt` — Puzzle input for each day.
 
 ## Running

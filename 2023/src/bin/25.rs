@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 use std::{
     collections::{HashMap, VecDeque},
     iter::successors,

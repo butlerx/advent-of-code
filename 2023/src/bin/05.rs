@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 #![allow(clippy::missing_panics_doc)]
 static INPUT_TXT: &str = include_str!("../../input/05.txt");
 

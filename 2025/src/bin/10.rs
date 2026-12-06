@@ -1,5 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
-
 use aoc_shared::time_execution;
 use std::collections::{HashSet, VecDeque};
 static INPUT_TXT: &str = include_str!("../../input/10.txt");

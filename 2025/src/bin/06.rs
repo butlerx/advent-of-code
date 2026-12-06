@@ -1,5 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
-
 use aoc_shared::{Grid, time_execution_us};
 static INPUT_TXT: &str = include_str!("../../input/06.txt");
 

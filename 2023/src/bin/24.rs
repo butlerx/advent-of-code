@@ -1,4 +1,3 @@
-#![warn(clippy::perf)]
 use std::collections::HashSet;
 
 static INPUT_TXT: &str = include_str!("../../input/24.txt");

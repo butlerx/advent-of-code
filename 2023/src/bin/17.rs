@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 use std::collections::{BinaryHeap, HashMap};
 
 static INPUT_TXT: &str = include_str!("../../input/17.txt");

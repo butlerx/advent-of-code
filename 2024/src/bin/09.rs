@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 use aoc_shared::time_execution;
 
 static INPUT_TXT: &str = include_str!("../../input/09.txt");

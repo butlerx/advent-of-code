@@ -1,5 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
-
 //! Shared utilities for Advent of Code solutions.
 //!
 //! This crate provides reusable types and helpers for Advent of Code puzzles, including:
@@ -21,6 +19,7 @@ mod graph;
 mod grid;
 mod input;
 mod point;
+mod runner;
 mod timer;
 
 pub use args::Args;
@@ -28,4 +27,5 @@ pub use graph::Graph;
 pub use grid::Grid;
 pub use input::read_input;
 pub use point::Point;
+pub use runner::{Solver, run};
 pub use timer::*;

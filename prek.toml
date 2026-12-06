@@ -5,14 +5,9 @@
 update = { cooldown_days = 7, freeze = true }
 
 [[repos]]
-repo  = "https://github.com/LiquidFun/aoc_tiles"
-rev   = "e21407de531873e73d1d52d89925a87d85774778"  # frozen: 0.7.2
-hooks = [{ id = "aoc-tiles" }]
-
-[[repos]]
 repo  = "https://github.com/pre-commit/pre-commit-hooks"
 rev   = "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c"
-hooks = [{ id = "trailing-whitespace", exclude = "/input/" }, { id = "end-of-file-fixer", exclude = "/input/" }, { id = "check-yaml" }, { id = "check-json" }, { id = "check-merge-conflict" }, { id = "check-added-large-files", exclude = "(?x).png" }]
+hooks = [{ id = "trailing-whitespace", exclude = "/input/" }, { id = "end-of-file-fixer", exclude = "/input/" }, { id = "check-yaml" }, { id = "check-json" }, { id = "check-merge-conflict" }, { id = "check-added-large-files" }]
 
 [[repos]]
 repo  = "https://github.com/tombi-toml/tombi-pre-commit"
@@ -49,3 +44,9 @@ hooks = [
 repo  = "https://github.com/compilerla/conventional-pre-commit"
 rev   = "33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8"                     # frozen: v4.5.0
 hooks = [{ id = "conventional-pre-commit", stages = ["commit-msg"] }]
+
+[[repos]]
+repo  = "local"
+hooks = [
+  { id = "aoc-progress", name = "aoc-progress", language = "system", entry = "cargo run --quiet --package aoc_shared --bin aoc_progress --", files = '^\d{4}/src/' },
+]

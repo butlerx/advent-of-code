@@ -1,4 +1,3 @@
-#![warn(clippy::pedantic, clippy::perf)]
 use std::{
     cmp::max,
     collections::{HashMap, HashSet, VecDeque},
