@@ -2,25 +2,34 @@
 
 use aoc_shared::{Args, read_input, time_execution_us};
 
-type Solver = fn(&str) -> usize;
+type Solver = fn(&str) -> String;
+
+macro_rules! day {
+    ($day:ident) => {
+        (
+            |input: &str| aoc_2026::$day::part_1(input).to_string(),
+            |input: &str| aoc_2026::$day::part_2(input).to_string(),
+        )
+    };
+}
 
 fn main() {
     let args = Args::parse("aoc_2026");
     let input = read_input(env!("CARGO_MANIFEST_DIR"), args.day);
 
     let (part_1, part_2): (Solver, Solver) = match args.day {
-        1 => (aoc_2026::day_01::part_1, aoc_2026::day_01::part_2),
-        2 => (aoc_2026::day_02::part_1, aoc_2026::day_02::part_2),
-        3 => (aoc_2026::day_03::part_1, aoc_2026::day_03::part_2),
-        4 => (aoc_2026::day_04::part_1, aoc_2026::day_04::part_2),
-        5 => (aoc_2026::day_05::part_1, aoc_2026::day_05::part_2),
-        6 => (aoc_2026::day_06::part_1, aoc_2026::day_06::part_2),
-        7 => (aoc_2026::day_07::part_1, aoc_2026::day_07::part_2),
-        8 => (aoc_2026::day_08::part_1, aoc_2026::day_08::part_2),
-        9 => (aoc_2026::day_09::part_1, aoc_2026::day_09::part_2),
-        10 => (aoc_2026::day_10::part_1, aoc_2026::day_10::part_2),
-        11 => (aoc_2026::day_11::part_1, aoc_2026::day_11::part_2),
-        12 => (aoc_2026::day_12::part_1, aoc_2026::day_12::part_2),
+        1 => day!(day_01),
+        2 => day!(day_02),
+        3 => day!(day_03),
+        4 => day!(day_04),
+        5 => day!(day_05),
+        6 => day!(day_06),
+        7 => day!(day_07),
+        8 => day!(day_08),
+        9 => day!(day_09),
+        10 => day!(day_10),
+        11 => day!(day_11),
+        12 => day!(day_12),
         _ => panic!("Unknown day: {}", args.day),
     };
 

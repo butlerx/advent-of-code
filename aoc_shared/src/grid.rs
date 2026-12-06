@@ -255,6 +255,44 @@ impl<T: Clone + Copy + PartialEq> Grid<T> {
     }
 }
 
+impl<T: Copy> Grid<T> {
+    #[must_use]
+    pub fn rotate(&self) -> Self {
+        let cells = (0..self.width)
+            .flat_map(|y| {
+                (0..self.height).map(move |x| self.cells[(self.height - 1 - x) * self.width + y])
+            })
+            .collect();
+        Self {
+            cells,
+            height: self.width,
+            width: self.height,
+        }
+    }
+
+    #[must_use]
+    pub fn flip(&self) -> Self {
+        let cells = (0..self.height)
+            .flat_map(|y| {
+                (0..self.width)
+                    .rev()
+                    .map(move |x| self.cells[y * self.width + x])
+            })
+            .collect();
+        Self {
+            cells,
+            height: self.height,
+            width: self.width,
+        }
+    }
+
+    pub fn orientations(&self) -> impl Iterator<Item = Self> + use<T> {
+        let rotations =
+            |start: Self| std::iter::successors(Some(start), |g| Some(g.rotate())).take(4);
+        rotations(self.clone()).chain(rotations(self.flip()))
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -374,5 +412,33 @@ mod test {
             width: 2,
         };
         grid.set(Point { x: 2, y: 2 }, 5);
+    }
+
+    #[test]
+    fn test_grid_rotate() {
+        let grid = Grid::from(vec![vec![1, 2], vec![3, 4]]);
+        assert_eq!(grid.rotate().cells, vec![3, 1, 4, 2]);
+    }
+
+    #[test]
+    fn test_grid_rotate_non_square() {
+        let rotated = Grid::from(vec![vec![1, 2, 3]]).rotate();
+        assert_eq!((rotated.width, rotated.height), (1, 3));
+        assert_eq!(rotated.cells, vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn test_grid_flip() {
+        let grid = Grid::from(vec![vec![1, 2], vec![3, 4]]);
+        assert_eq!(grid.flip().cells, vec![2, 1, 4, 3]);
+    }
+
+    #[test]
+    fn test_grid_orientations() {
+        let grid = Grid::from(vec![vec![1, 2], vec![3, 4]]);
+        let mut all: Vec<Vec<i32>> = grid.orientations().map(|g| g.cells).collect();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), 8);
     }
 }

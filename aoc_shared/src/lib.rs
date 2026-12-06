@@ -17,12 +17,14 @@
 //! ```
 
 mod args;
+mod graph;
 mod grid;
 mod input;
 mod point;
 mod timer;
 
 pub use args::Args;
+pub use graph::Graph;
 pub use grid::Grid;
 pub use input::read_input;
 pub use point::Point;

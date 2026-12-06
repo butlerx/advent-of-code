@@ -186,7 +186,16 @@ fn write_main(year_dir: &std::path::Path, crate_name: &str) -> std::io::Result<(
 
 use aoc_shared::{{Args, read_input, time_execution}};
 
-type Solver = fn(&str) -> usize;
+type Solver = fn(&str) -> String;
+
+macro_rules! day {{
+    ($day:ident) => {{
+        (
+            |input: &str| {crate_name}::$day::part_1(input).to_string(),
+            |input: &str| {crate_name}::$day::part_2(input).to_string(),
+        )
+    }};
+}}
 
 fn main() {{
     let args = Args::parse("{crate_name}");
@@ -209,9 +218,7 @@ fn main() {{
 }}
 "#,
         match_arms = (1..=12)
-            .map(|day| format!(
-                "        {day} => ({crate_name}::day_{day:02}::part_1, {crate_name}::day_{day:02}::part_2),"
-            ))
+            .map(|day| format!("        {day} => day!(day_{day:02}),"))
             .collect::<Vec<_>>()
             .join("\n")
     );
