@@ -1,6 +1,6 @@
 use std::{
     fmt::Display,
-    ops::{Add, Neg, Sub},
+    ops::{Add, Div, Mul, Neg, Sub},
 };
 
 static DIRECTIONS: [(i64, i64); 8] = [
@@ -241,6 +241,28 @@ impl Sub for Point {
         Self {
             x: self.x - other.x,
             y: self.y - other.y,
+        }
+    }
+}
+
+impl Mul<i64> for Point {
+    type Output = Self;
+
+    fn mul(self, k: i64) -> Self::Output {
+        Self {
+            x: self.x * k,
+            y: self.y * k,
+        }
+    }
+}
+
+impl Div<i64> for Point {
+    type Output = Self;
+
+    fn div(self, k: i64) -> Self::Output {
+        Self {
+            x: self.x / k,
+            y: self.y / k,
         }
     }
 }

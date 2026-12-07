@@ -37,7 +37,7 @@ cargo test --package aoc_2026 day_01::
 
 ## Progress
 
-**12 ⭐**
+**14 ⭐**
 
 |                                      Day | Part 1      | Part 2      | Solution                       |
 | ---------------------------------------: | :---------- | :---------- | :----------------------------- |
@@ -47,5 +47,6 @@ cargo test --package aoc_2026 day_01::
 | [4](https://adventofcode.com/2026/day/4) | ⭐ 04:55:02 | ⭐ 05:07:38 | [src/day_04.rs](src/day_04.rs) |
 | [5](https://adventofcode.com/2026/day/5) | ⭐ 05:02:50 | ⭐ 05:19:22 | [src/day_05.rs](src/day_05.rs) |
 | [6](https://adventofcode.com/2026/day/6) | ⭐ 03:13:42 | ⭐ 03:36:40 | [src/day_06.rs](src/day_06.rs) |
+| [7](https://adventofcode.com/2026/day/7) | ⭐ 03:27:54 | ⭐ 03:38:48 | [src/day_07.rs](src/day_07.rs) |
 
 <!-- AOC PROGRESS END -->
