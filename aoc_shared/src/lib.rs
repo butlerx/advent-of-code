@@ -23,7 +23,7 @@ mod runner;
 mod timer;
 
 pub use args::Args;
-pub use graph::Graph;
+pub use graph::{Graph, astar, distances_to};
 pub use grid::Grid;
 pub use input::read_input;
 pub use point::Point;
