@@ -63,6 +63,8 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
+const LAST_DAY: u32 = 12;
+
 const YEARS_BEGIN: &str = "<!-- YEARS BEGIN -->";
 const YEARS_END: &str = "<!-- YEARS END -->";
 
@@ -153,11 +155,31 @@ fn add_to_workspace(base_dir: &std::path::Path, year: &str) -> std::io::Result<(
 }
 
 fn write_day_modules(year_dir: &std::path::Path, year: &str) -> std::io::Result<()> {
-    for day in 1..=12 {
+    for day in 1..=LAST_DAY {
         let day_str = format!("{day:02}");
         let module_path = year_dir.join(format!("src/day_{day_str}.rs"));
         let input_path = year_dir.join(format!("input/{day_str}.txt"));
 
+        let (part_2, test_part_2) = if day == LAST_DAY {
+            (String::new(), String::new())
+        } else {
+            (
+                "
+#[must_use]
+pub fn part_2(_input: &str) -> usize {
+    0
+}
+"
+                .to_owned(),
+                "
+    #[test]
+    fn test_part_2() {
+        assert_eq!(part_2(TEST_INPUT), 0);
+    }
+"
+                .to_owned(),
+            )
+        };
         let module_template = format!(
             r#"//! Advent of Code {year} - Day {day}
 //!
@@ -167,12 +189,7 @@ fn write_day_modules(year_dir: &std::path::Path, year: &str) -> std::io::Result<
 pub fn part_1(_input: &str) -> usize {{
     0
 }}
-
-#[must_use]
-pub fn part_2(_input: &str) -> usize {{
-    0
-}}
-
+{part_2}
 #[cfg(test)]
 mod tests {{
     use super::*;
@@ -183,12 +200,7 @@ mod tests {{
     fn test_part_1() {{
         assert_eq!(part_1(TEST_INPUT), 0);
     }}
-
-    #[test]
-    fn test_part_2() {{
-        assert_eq!(part_2(TEST_INPUT), 0);
-    }}
-}}
+{test_part_2}}}
 "#
         );
 
@@ -202,12 +214,15 @@ mod tests {{
 
 fn write_main(year_dir: &std::path::Path) -> std::io::Result<()> {
     let main_path = year_dir.join("src/main.rs");
-    let days = (1..=12)
+    let days = (1..LAST_DAY)
         .map(|day| format!("day_{day:02}"))
+        .chain(std::iter::once(format!("day_{LAST_DAY:02}(part_1_only)")))
         .collect::<Vec<_>>()
-        .join(", ");
+        .join(",\n    ");
     let main_content = format!(
-        r#"aoc_shared::days!({days});
+        r#"aoc_shared::days!(
+    {days}
+);
 
 fn main() {{
     aoc_shared::run(env!("CARGO_PKG_NAME"), env!("CARGO_MANIFEST_DIR"), DAYS);
@@ -255,7 +270,7 @@ Solutions for [Advent of Code {year}](https://adventofcode.com/{year}) in Rust.
 ## Structure
 
 - `src/main.rs` — CLI entrypoint, lists the day modules and dispatches to the selected day solver.
-- `src/day_XX.rs` — Solution for each day (parts 1 and 2).
+- `src/day_XX.rs` — Solution for each day (parts 1 and 2; the final day has only part 1).
 - `input/XX.txt` — Puzzle input for each day.
 
 ## Running
